@@ -1,0 +1,171 @@
+
+<div class="patients-page">
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div>
+      <h1>👥 Patients Management</h1>
+      <p>Manage hospital patient records</p>
+    </div>
+
+    <button
+      class="add-btn"
+      (click)="openAddForm()">
+      + Add Patient
+    </button>
+  </header>
+
+  <!-- Success/Error Message -->
+  <p
+    *ngIf="message"
+    class="status-message"
+    [class.success]="messageType === 'success'"
+    [class.error]="messageType === 'error'">
+    {{ message }}
+  </p>
+
+  <!-- Add Patient Form -->
+  <section class="patient-form" *ngIf="showAddForm">
+
+    <h2>{{ isEditing ? 'Update Patient' : 'Add New Patient' }}</h2>
+
+    <form #patientForm="ngForm">
+
+      <div class="form-group">
+        <label>Patient Name</label>
+        <input
+          type="text"
+          [(ngModel)]="patientName"
+          name="patientName"
+          placeholder="Enter patient name"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Age</label>
+        <input
+          type="number"
+          [(ngModel)]="age"
+          name="age"
+          placeholder="Enter age"
+          min="1"
+          max="120"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Gender</label>
+        <select
+          [(ngModel)]="gender"
+          name="gender"
+          required>
+          <option value="">Select Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input
+          type="tel"
+          [(ngModel)]="phone"
+          name="phone"
+          placeholder="Enter phone number"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Address</label>
+        <textarea
+          [(ngModel)]="address"
+          name="address"
+          placeholder="Enter address"
+          required>
+        </textarea>
+      </div>
+
+      <!-- Form Buttons -->
+      <div class="form-actions">
+
+        <button
+          type="button"
+          class="save-btn"
+          [disabled]="patientForm.invalid || isSaving"
+          (click)="savePatient()">
+          {{ isSaving ? 'Saving...' : (isEditing ? 'Update Patient' : 'Save Patient') }}
+        </button>
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="cancelForm()">
+          Cancel
+        </button>
+
+      </div>
+
+    </form>
+  </section>
+
+  <!-- Patient Records -->
+  <section class="patients-table">
+
+    <h2>Patient Records</h2>
+
+    <p>Patient Count: {{ patients.length }}</p>
+
+    <p *ngIf="isLoading" class="loading-message">Loading patients...</p>
+
+    <table *ngIf="!isLoading">
+
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Patient ID</th>
+          <th>Patient Name</th>
+          <th>Age</th>
+          <th>Gender</th>
+          <th>Phone Number</th>
+          <th>Address</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let p of patients; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ p.patientId }}</td>
+          <td>{{ p.name }}</td>
+          <td>{{ p.age }}</td>
+          <td>{{ p.gender }}</td>
+          <td>{{ p.phone }}</td>
+          <td>{{ p.address }}</td>
+          <td>
+            <button class="edit-btn" (click)="editPatient(p)">
+              Edit
+            </button>
+            <button
+              *ngIf="canDeletePatients"
+              class="delete-btn"
+              (click)="deletePatient(p)">
+              Delete
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="patients.length === 0">
+          <td colspan="8" class="empty-message">
+            No patient records available.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </section>
+
+</div>

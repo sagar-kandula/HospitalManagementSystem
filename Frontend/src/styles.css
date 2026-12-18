@@ -1,0 +1,7 @@
+/* You can add global styles to this file, and also import other style files */
+
+@media (min-width: 701px) {
+  app-root:has(app-chatbot .chat-window) app-appointments .appointments-page {
+    padding-right: 375px;
+  }
+}

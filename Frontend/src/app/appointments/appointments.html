@@ -1,0 +1,213 @@
+
+<div class="appointments-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Appointment Management</h2>
+      <p>Schedule and manage hospital appointments.</p>
+    </div>
+
+    <button class="add-btn" (click)="openAddForm()">
+      + Book Appointment
+    </button>
+  </div>
+
+  <!-- Message -->
+  <div
+    *ngIf="message"
+    class="status-message"
+    [ngClass]="messageType"
+    role="status">
+    {{ message }}
+  </div>
+
+  <!-- Appointment Form -->
+  <div class="appointment-form" *ngIf="showForm">
+
+    <h3>
+      {{ isEditing ? 'Update Appointment' : 'Add New Appointment' }}
+    </h3>
+
+    <form #appointmentForm="ngForm" (ngSubmit)="saveAppointment()">
+      <div class="form-grid">
+
+      <div class="form-group">
+        <label for="appointmentPatient">Patient</label>
+        <select
+          id="appointmentPatient"
+          name="patientId"
+          [(ngModel)]="appointment.patientId"
+          [disabled]="isLoadingPatients || patients.length === 0"
+          required>
+          <option [ngValue]="0">Select Patient</option>
+
+          <option *ngFor="let p of patients" [ngValue]="p.patientId">
+            {{ p.name }} (ID: {{ p.patientId }})
+          </option>
+        </select>
+        <small *ngIf="isLoadingPatients">Loading patients...</small>
+        <small *ngIf="patientsError" class="field-error" role="alert">
+          {{ patientsError }}
+          <button type="button" class="retry-inline" (click)="loadPatients()">Retry</button>
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="appointmentDoctor">Doctor</label>
+        <select
+          id="appointmentDoctor"
+          name="doctorId"
+          [(ngModel)]="appointment.doctorId"
+          [disabled]="isLoadingDoctors || doctors.length === 0"
+          required>
+          <option [ngValue]="0">Select Doctor</option>
+
+          <option *ngFor="let d of doctors" [ngValue]="d.doctorId">
+            {{ d.name }} - {{ d.specialization }}
+          </option>
+        </select>
+        <small *ngIf="isLoadingDoctors">Loading doctors...</small>
+        <small *ngIf="doctorsError" class="field-error" role="alert">
+          {{ doctorsError }}
+          <button type="button" class="retry-inline" (click)="loadDoctors()">Retry</button>
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="appointmentDate">Appointment Date</label>
+        <input
+          id="appointmentDate"
+          type="date"
+          name="appointmentDate"
+          [(ngModel)]="appointment.appointmentDate"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label for="appointmentTime">Appointment Time</label>
+        <input
+          id="appointmentTime"
+          type="time"
+          name="appointmentTime"
+          [(ngModel)]="appointment.appointmentTime"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label for="appointmentStatus">Status</label>
+        <select
+          id="appointmentStatus"
+          name="status"
+          [(ngModel)]="appointment.status"
+          required>
+          <option *ngIf="!isStandardStatus(appointment.status)" [value]="appointment.status">
+            {{ appointment.status }}
+          </option>
+          <option value="Scheduled">Scheduled</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+
+      </div>
+
+      <div class="form-actions">
+
+      <button
+        type="submit"
+        class="save-btn"
+        [disabled]="isSaving || appointmentForm.invalid || !isValidForm()">
+
+        {{ isSaving ? 'Saving...' :
+           (isEditing ? 'Update Appointment' : 'Save Appointment') }}
+
+      </button>
+
+      <button type="button" class="cancel-btn" (click)="cancelForm()">
+        Cancel
+      </button>
+
+      </div>
+    </form>
+
+  </div>
+
+  <!-- Appointment Table -->
+  <div class="table-container">
+
+    <h3>Appointments List</h3>
+
+    <p *ngIf="isLoading">Loading appointments...</p>
+    <div *ngIf="appointmentsError" class="load-error" role="alert">
+      <span>{{ appointmentsError }}</span>
+      <button type="button" class="retry-btn" (click)="loadAppointments()">Retry</button>
+    </div>
+
+    <table *ngIf="!isLoading">
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let item of appointments">
+
+          <td data-label="ID">{{ item.appointmentId }}</td>
+
+          <td data-label="Patient">{{ getPatientName(item.patientId) }}</td>
+
+          <td data-label="Doctor">{{ getDoctorName(item.doctorId) }}</td>
+
+          <td data-label="Date">{{ formatAppointmentDate(item.appointmentDate) }}</td>
+
+          <td data-label="Time">{{ formatAppointmentTime(item.appointmentTime) }}</td>
+
+          <td data-label="Status">
+            <span class="status-label"
+              [ngClass]="item.status.toLowerCase()">
+              {{ item.status }}
+            </span>
+          </td>
+
+          <td class="actions" data-label="Actions">
+
+            <button
+              class="edit-btn"
+              (click)="editAppointment(item)">
+              Edit
+            </button>
+
+            <button
+              class="delete-btn"
+              [disabled]="isDeletingAppointmentId === item.appointmentId"
+              (click)="deleteAppointment(item)">
+              {{ isDeletingAppointmentId === item.appointmentId ? 'Deleting...' : 'Delete' }}
+            </button>
+
+          </td>
+
+        </tr>
+
+        <tr *ngIf="appointments.length === 0">
+          <td colspan="7" class="empty-message">
+            No appointments found.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

@@ -1,0 +1,173 @@
+
+<div class="doctors-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Doctor Management</h2>
+      <p>Manage hospital doctors and their information.</p>
+    </div>
+
+    <button class="add-btn" (click)="openAddForm()">
+      + Add Doctor
+    </button>
+  </div>
+
+  <!-- Status Message -->
+  <div *ngIf="message" class="status-message" [ngClass]="messageType" role="status">
+    {{ message }}
+  </div>
+
+  <!-- Add / Edit Doctor Form -->
+  <div class="doctor-form" *ngIf="showForm">
+
+    <h3>{{ isEditing ? 'Update Doctor' : 'Add New Doctor' }}</h3>
+
+    <form #doctorForm="ngForm" (ngSubmit)="saveDoctor()">
+      <div class="form-grid">
+
+      <div class="form-group">
+        <label for="doctorName">Doctor Name</label>
+        <input
+          id="doctorName"
+          type="text"
+          [(ngModel)]="doctor.name"
+          name="doctorName"
+          placeholder="Enter doctor name"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label for="specialization">Specialization</label>
+        <input
+          id="specialization"
+          type="text"
+          [(ngModel)]="doctor.specialization"
+          name="specialization"
+          placeholder="Enter specialization"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label for="experience">Experience (Years)</label>
+        <input
+          id="experience"
+          type="number"
+          [(ngModel)]="doctor.experience"
+          name="experience"
+          min="0"
+          max="60"
+          step="1"
+          placeholder="Enter experience"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label for="doctorPhone">Phone Number</label>
+        <input
+          id="doctorPhone"
+          type="tel"
+          [(ngModel)]="doctor.phone"
+          name="phone"
+          placeholder="Enter phone number"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label for="doctorEmail">Email Address</label>
+        <input
+          id="doctorEmail"
+          type="email"
+          [(ngModel)]="doctor.email"
+          name="email"
+          placeholder="Enter email address"
+          email
+          required>
+      </div>
+
+      </div>
+
+      <div class="form-actions">
+
+        <button
+          type="submit"
+          class="save-btn"
+          [disabled]="isSaving || doctorForm.invalid">
+
+          {{ isSaving ? 'Saving...' : (isEditing ? 'Update Doctor' : 'Save Doctor') }}
+
+        </button>
+
+        <button type="button" class="cancel-btn" (click)="cancelForm()">
+          Cancel
+        </button>
+
+      </div>
+    </form>
+
+  </div>
+
+  <!-- Doctors Table -->
+  <div class="table-container">
+
+    <h3>Doctors List <span class="record-count">({{ doctors.length }})</span></h3>
+
+    <p *ngIf="isLoading">Loading doctors...</p>
+    <p *ngIf="loadError" class="load-error" role="alert">{{ loadError }}</p>
+
+    <table *ngIf="!isLoading">
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Doctor Name</th>
+          <th>Specialization</th>
+          <th>Experience</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let d of doctors">
+
+          <td>{{ d.doctorId }}</td>
+          <td>{{ d.name }}</td>
+          <td>{{ d.specialization }}</td>
+          <td>{{ d.experience }} years</td>
+          <td>{{ d.phone }}</td>
+          <td>{{ d.email }}</td>
+
+          <td class="actions">
+
+            <button
+              class="edit-btn"
+              (click)="editDoctor(d)">
+              Edit
+            </button>
+
+            <button
+              class="delete-btn"
+              [disabled]="isDeletingDoctorId === d.doctorId"
+              (click)="deleteDoctor(d)">
+              {{ isDeletingDoctorId === d.doctorId ? 'Deleting...' : 'Delete' }}
+            </button>
+
+          </td>
+
+        </tr>
+
+        <tr *ngIf="doctors.length === 0 && !isLoading">
+          <td colspan="7" class="empty-message">
+            No doctors found.
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

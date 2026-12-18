@@ -1,32 +1,52 @@
 # Angular
-/node_modules
-/dist
-/.angular
-/tmp
-/out-tsc
-/bazel-out
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+**/out-tsc/
+**/bazel-out/
 
-# Node
-npm-debug.log
-yarn-error.log
+# .NET
+**/bin/
+**/obj/
 
-# IDEs
+# IDE and user-specific files
+.vs/
 .vscode/
 .idea/
-.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
 *.sublime-workspace
 
-# Environment files
+# Local configuration and secrets
 .env
 .env.*
+!.env.example
+!.env.*.example
+**/appsettings.*.json
+!**/appsettings.*.example.json
+**/secrets/
+**/secrets.json
+**/secrets.*.json
 
-# Testing
-/coverage
-/test-results
+# Backup and temporary files
+*.backup
+*.bak
+*.tmp
+*.temp
+/tmp/
 
-# System files
+# Package-manager logs and test output
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+test-results/
+
+# Operating-system files
 .DS_Store
 Thumbs.db
-
-# Logs
-*.log
+desktop.ini
